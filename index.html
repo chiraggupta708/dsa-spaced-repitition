@@ -333,7 +333,7 @@ body.dark .dsa-row-reason { color: #aebdd0; }
 .dsa-error-card { border-style: solid; border-color: #e7bebe; color: var(--dsa-danger); background: var(--dsa-danger-soft); }
 .dsa-error-card p { color: #825454; }
 .dsa-error-card button { margin-top: 10px; }
-.dsa-library-toolbar { display: grid; grid-template-columns: minmax(190px, 1fr) 150px 190px; gap: 8px; margin-bottom: 7px; }
+.dsa-library-toolbar { display: grid; grid-template-columns: minmax(0, 1fr) 140px minmax(0, 30%); gap: 8px; margin-bottom: 7px; }
 .dsa-library-toolbar input, .dsa-library-toolbar select,
 .dsa-approved-workspace .dsa-field input, .dsa-approved-workspace .dsa-field select, .dsa-approved-workspace .dsa-field textarea,
 .dsa-approved-overlay input, .dsa-approved-overlay select, .dsa-approved-overlay textarea { width: 100%; min-width: 0; min-height: 44px; border: 1px solid var(--dsa-line-strong); border-radius: 8px; padding: 9px 11px; color: var(--dsa-ink); background: var(--dsa-surface); }
@@ -366,6 +366,12 @@ body.dark .dsa-row-reason { color: #aebdd0; }
 .dsa-prompt-box a { color: var(--dsa-accent-dark); }
 body.dark .dsa-prompt-box { border-color: #3a5578; color: #d1e0f4; background: #1a2a3d; }
 .dsa-challenge-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+.dsa-detail-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+#dsaCardDetailDialog .dsa-flow-actions { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--dsa-line); }
+#dsaCardDetailDialog .dsa-flow-actions button { height: auto; min-height: 44px; padding: 10px 16px; }
+@media (max-width: 600px) {
+  #dsaCardDetailDialog .dsa-flow-actions, .dsa-detail-actions { display: grid; grid-template-columns: minmax(0, 1fr); }
+}
 .dsa-flow-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 9px; }
 .dsa-flow-note { color: var(--dsa-muted); font-size: 12px; }
 .dsa-reflection-disclosure { border: 1px solid var(--dsa-line); border-radius: 9px; background: var(--dsa-soft); }
@@ -444,7 +450,7 @@ body.dark .dsa-reveal-section p { color: #c7ead8; }
   .dsa-row-actions { justify-content: flex-start; }
   .dsa-row-actions button { flex: 1 1 130px; }
   .dsa-library-toolbar { grid-template-columns: 1fr 1fr; }
-  .dsa-library-toolbar input { grid-column: 1 / -1; }
+  .dsa-library-toolbar #dsaLibraryQuery { grid-column: 1 / -1; }
   .dsa-mobile-nav:not(.hidden) { position: fixed; z-index: 25; right: 0; bottom: 0; left: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; padding: 7px 8px calc(7px + env(safe-area-inset-bottom)); border-top: 1px solid var(--dsa-line); background: rgba(251, 252, 254, .98); }
   body.dark .dsa-mobile-nav:not(.hidden) { background: rgba(29, 38, 51, .98); }
   .dsa-mobile-nav button { min-width: 0; min-height: 48px; padding: 0 4px; border: 1px solid transparent; border-radius: 9px; display: grid; place-items: center; color: var(--dsa-muted); background: transparent; font-size: 11px; font-weight: 600; line-height: 1.2; }
@@ -601,10 +607,9 @@ body.dark .dsa-reveal-section p { color: #c7ead8; }
         <select id="dsaLibraryDifficulty" aria-label="Filter by difficulty">
           <option value="">All difficulty</option><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option>
         </select>
-        <label class="visually-hidden" for="dsaLibraryBucket">Filter by practice state</label>
-        <select id="dsaLibraryBucket" aria-label="Filter by practice state">
-          <option value="all">All practice states</option><option value="first-check">No independent solve</option><option value="scheduled">Scheduled checkpoint</option>
-        </select>
+        <label class="visually-hidden" for="dsaLibraryTag">Search by tag</label>
+        <input type="search" id="dsaLibraryTag" list="dsaTagOptions" placeholder="Search by tag" autocomplete="off" maxlength="200">
+        <datalist id="dsaTagOptions"></datalist>
       </div>
       <p class="dsa-live-status" id="dsaLibraryStatus" role="status" aria-live="polite">Open Problem library to load a server page.</p>
       <div class="dsa-queue-list" id="dsaLibraryList" aria-live="polite"></div>
@@ -687,7 +692,7 @@ body.dark .dsa-reveal-section p { color: #c7ead8; }
         <div class="dsa-reveal-section"><h3>Recurring trap</h3><p id="dsaDetailRevealTrap" class="hidden"></p></div>
         <div class="dsa-reveal-section"><h3>Saved notes</h3><p id="dsaDetailRevealNotes" class="hidden"></p></div>
       </div>
-      <div class="dsa-flow-actions"><button type="button" class="secondary" id="dsaDetailReveal" disabled>Reveal saved answer</button><div><button type="button" class="quiet-button" data-dsa-detail-cold>Solve independently</button><button type="button" class="quiet-button" data-dsa-detail-recall>Recall</button></div></div>
+      <div class="dsa-flow-actions"><button type="button" class="secondary" id="dsaDetailReveal" disabled>Reveal saved answer</button><div class="dsa-detail-actions"><button type="button" class="primary" data-dsa-detail-cold>Solve independently</button><button type="button" class="secondary" data-dsa-detail-recall>Recall</button></div></div>
       <div class="dsa-history">
         <details data-dsa-history-disclosure>
           <summary>Practice history</summary>
@@ -980,6 +985,8 @@ var shell=l$('appShell');if(window.MutationObserver&&shell)new MutationObserver(
     var root=dsa$('dsaPracticeWorkspace');if(root)root.classList.add('hidden');var mobile=dsa$('dsaMobileNav');if(mobile)mobile.classList.add('hidden');
     var oldMobile=dsa$('mobileNav');if(oldMobile)oldMobile.classList.add('hidden');
     var shell=dsa$('appShell');if(shell)shell.classList.remove('dsa-approved-active');document.body.classList.remove('dsa-approved-active');
+    dsa$('dsaTagOptions').replaceChildren();
+    dsa$('dsaLibraryTag').value='';
     dsaState=freshState(dsaGeneration);window.__dsaPracticeState=dsaState;
   }
 
@@ -1056,22 +1063,33 @@ var shell=l$('appShell');if(window.MutationObserver&&shell)new MutationObserver(
     dsaRenderTodayAction();
   }
   function dsaLoadPaged(key,url,reset){
-    if(!dsaState.authenticated||dsaState[key].loading)return;
-    var state=dsaState[key],pageIndex=reset?0:state.page+1,cursor=reset?null:(state.pages[state.page]&&state.pages[state.page].nextCursor)||null,libraryAll=key==='library'&&((dsa$('dsaLibraryBucket')&&dsa$('dsaLibraryBucket').value)||'all')==='all';
+    if(!dsaState.authenticated||(dsaState[key].loading&&!(key==='library'&&reset)))return;
+    var state=dsaState[key],pageIndex=reset?0:state.page+1,cursor=reset?null:(state.pages[state.page]&&state.pages[state.page].nextCursor)||null,libraryAll=key==='library';
     if(!reset&&state.pages[pageIndex]){state.page=pageIndex;dsaRenderAllLists();return}
     if(reset){state.pages=[];state.page=0;state.error=null;state.totalCount=null;state.totalCountExact=false;state.request+=1}
     var generation=dsaGeneration,request=++state.request;state.loading=true;state.error=null;dsaRenderAllLists();
-    dsaRequest(url(cursor),{},generation).then(function(data){if(!dsaCurrent(generation)||request!==state.request)return;var items=Array.isArray(data.cards)?data.cards:Array.isArray(data.items)?data.items:[];if(libraryAll)items=items.map(function(item){return Object.assign({},item,{cardId:item.cardId||item.id,title:item.title||item.question||'Untitled problem',practiceState:'saved'})});var hasMore=!!data.hasMore,reportedTotal=Number(data.totalCount),loadedThrough=pageIndex*dsaPageSize(key)+items.length;state.totalCountExact=Number.isFinite(reportedTotal);state.totalCount=state.totalCountExact?Math.max(reportedTotal,loadedThrough):loadedThrough+(hasMore?1:0);state.pages[pageIndex]={items:items,nextCursor:data.nextCursor||null,hasMore:hasMore,version:data.version||null};state.page=pageIndex;state.error=null}).catch(function(error){if(error.stale||!dsaCurrent(generation)||request!==state.request)return;state.error=error.message||'Request failed';if(reset)state.pages=[]}).finally(function(){if(dsaCurrent(generation)&&request===state.request){state.loading=false;dsaRenderAllLists()}});
+    dsaRequest(url(cursor),{},generation).then(function(data){if(!dsaCurrent(generation)||request!==state.request)return;var items=Array.isArray(data.cards)?data.cards:Array.isArray(data.items)?data.items:[];if(libraryAll&&Array.isArray(data.availableTags)){
+      dsa$('dsaTagOptions').replaceChildren(...data.availableTags.map(function(tag){return new Option(tag,tag)}));
+    }
+    if(libraryAll)items=items.map(function(item){return Object.assign({},item,{cardId:item.cardId||item.id,title:item.title||item.question||'Untitled problem',practiceState:'saved'})});var hasMore=!!data.hasMore,reportedTotal=Number(data.totalCount),loadedThrough=pageIndex*dsaPageSize(key)+items.length;state.totalCountExact=Number.isFinite(reportedTotal);state.totalCount=state.totalCountExact?Math.max(reportedTotal,loadedThrough):loadedThrough+(hasMore?1:0);state.pages[pageIndex]={items:items,nextCursor:data.nextCursor||null,hasMore:hasMore,version:data.version||null};state.page=pageIndex;state.error=null}).catch(function(error){if(error.stale||!dsaCurrent(generation)||request!==state.request)return;state.error=error.message||'Request failed';if(reset)state.pages=[]}).finally(function(){if(dsaCurrent(generation)&&request===state.request){state.loading=false;dsaRenderAllLists()}});
   }
   function dsaRecallUrl(cursor){return function(){return '/api/cards/due?summary=1&limit='+RECALL_LIMIT+(cursor?'&cursor='+encodeURIComponent(cursor):'')}}
   function dsaTodayColdUrl(cursor){return function(){return dsaPracticeUrl('queue',{bucket:'due',limit:RECALL_LIMIT,cursor:cursor||undefined})}}
   function dsaColdScheduledUrl(cursor){return function(){return dsaPracticeUrl('queue',{bucket:'due',limit:QUEUE_LIMIT,cursor:cursor||undefined})}}
   function dsaColdFirstUrl(cursor){return function(){return dsaPracticeUrl('queue',{bucket:'first-check',limit:QUEUE_LIMIT,cursor:cursor||undefined})}}
   function dsaLibraryUrl(cursor){
-    var query=(dsa$('dsaLibraryQuery')&&dsa$('dsaLibraryQuery').value||'').trim(),difficulty=dsa$('dsaLibraryDifficulty')&&dsa$('dsaLibraryDifficulty').value||'',bucket=dsa$('dsaLibraryBucket')&&dsa$('dsaLibraryBucket').value||'all';
-    if(bucket==='all')return function(){var params=new URLSearchParams();params.set('summary','1');params.set('limit',String(QUEUE_LIMIT));if(cursor)params.set('cursor',cursor);if(query)params.set('q',query);if(difficulty)params.set('difficulty',difficulty);return '/api/cards?'+params.toString()};
-    if(bucket==='scheduled')bucket='due';
-    return function(){return dsaPracticeUrl('queue',{bucket:bucket,limit:QUEUE_LIMIT,cursor:cursor||undefined,q:query,difficulty:difficulty})};
+    var query=dsa$('dsaLibraryQuery').value.trim(),difficulty=dsa$('dsaLibraryDifficulty').value,tag=dsa$('dsaLibraryTag').value.trim();
+    return function(){
+      var params=new URLSearchParams();
+      params.set('summary','1');
+      params.set('limit',String(QUEUE_LIMIT));
+      if(cursor)params.set('cursor',cursor);
+      else if(!tag&&!query&&!difficulty)params.set('includeTags','1');
+      if(query)params.set('q',query);
+      if(difficulty)params.set('difficulty',difficulty);
+      if(tag)params.set('tag',tag);
+      return '/api/cards?'+params.toString()
+    };
   }
   function dsaLoadRecall(reset){var state=dsaState.recall,cursor=reset?null:state.pages[state.page]&&state.pages[state.page].nextCursor;dsaLoadPaged('recall',dsaRecallUrl(cursor),!!reset)}
   function dsaLoadTodayCold(reset){var state=dsaState.todayCold,cursor=reset?null:state.pages[state.page]&&state.pages[state.page].nextCursor;dsaLoadPaged('todayCold',dsaTodayColdUrl(cursor),!!reset)}
@@ -1223,7 +1241,13 @@ var shell=l$('appShell');if(window.MutationObserver&&shell)new MutationObserver(
     var reviewDue=dsa$('dsaReviewDue');if(reviewDue)reviewDue.addEventListener('click',function(){if(typeof window.__cjStartReview==='function')window.__cjStartReview();else dsaStatus('dsaStatus','Recall review is not ready. Reload and try again.','error')});
     var startIndependent=dsa$('dsaStartNextIndependent');if(startIndependent)startIndependent.addEventListener('click',dsaStartNextIndependent);
     document.querySelectorAll('[data-dsa-export]').forEach(function(button){button.addEventListener('click',dsaExport)});document.querySelectorAll('[data-dsa-import]').forEach(function(button){button.addEventListener('click',function(){if(importInput)importInput.click()})});
-    var query=dsa$('dsaLibraryQuery');if(query)query.addEventListener('input',function(){clearTimeout(dsaState.libraryTimer);dsaState.libraryTimer=setTimeout(function(){dsaLoadLibrary(true)},250)});var difficulty=dsa$('dsaLibraryDifficulty');if(difficulty)difficulty.addEventListener('change',function(){dsaLoadLibrary(true)});var bucket=dsa$('dsaLibraryBucket');if(bucket)bucket.addEventListener('change',function(){dsaLoadLibrary(true)});
+    function filterLibrary(event){
+      clearTimeout(dsaState.libraryTimer);
+      dsaState.libraryTimer=setTimeout(function(){dsaLoadLibrary(true)},event.type==='change'?0:250);
+    }
+    dsa$('dsaLibraryQuery').addEventListener('input',filterLibrary);
+    dsa$('dsaLibraryTag').addEventListener('input',filterLibrary);
+    dsa$('dsaLibraryDifficulty').addEventListener('change',filterLibrary);
     var historyDisclosure=document.querySelector('[data-dsa-history-disclosure]');if(historyDisclosure)historyDisclosure.addEventListener('toggle',function(){if(historyDisclosure.open)dsaLoadHistory(true)});
     var historyPrevious=dsa$('dsaHistoryPrevious');if(historyPrevious)historyPrevious.addEventListener('click',function(){dsaPage('detailHistory','previous')});var historyNext=dsa$('dsaHistoryNext');if(historyNext)historyNext.addEventListener('click',function(){dsaPage('detailHistory','next')});
     document.addEventListener('click',function(event){
