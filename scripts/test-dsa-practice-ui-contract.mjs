@@ -89,7 +89,7 @@ for (const marker of [
   'id="dsaHistoryNext"',
   'id="dsaLibraryQuery"',
   'id="dsaLibraryDifficulty"',
-  'id="dsaLibraryBucket"',
+  'id="dsaLibraryTag"',
 ]) includes(dsaMarkup, marker, `approved DSA markup ${marker}`);
 excludes(dsaMarkup, 'data-dsa-view=', 'duplicate upper DSA tab surface');
 
@@ -115,7 +115,7 @@ includes(appScript, 'solvedFromScratch:false', 'recall/cold cadence separation p
 // The all-problems library uses the existing bounded card-summary endpoint; no invalid queue bucket is sent.
 includes(finalScript, "params.set('summary','1')", 'all-problem summary request');
 includes(finalScript, "return '/api/cards?'+params.toString()", 'all-problem library endpoint');
-includes(finalScript, "if(bucket==='scheduled')bucket='due'", 'scheduled library filter mapping');
+includes(finalScript, "params.set('tag',tag)", 'library tag filter mapping');
 excludes(finalScript, "bucket:'all'", 'invalid all queue bucket');
 includes(finalScript, "dsaLoadPaged(key,dsaLibraryUrl(page.nextCursor),false)", 'explicit library cursor continuation');
 

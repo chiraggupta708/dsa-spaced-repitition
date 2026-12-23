@@ -35,10 +35,13 @@ export default async function handler(req, res) {
           cursor: cursor,
           q: q,
           difficulty: difficulty,
+          tag: queryValue(req, 'tag') || undefined,
+          includeTags: !cursor && queryValue(req, 'includeTags') === '1',
         });
         sendConditionalJSON(req, res, 200, {
           ok: true,
           cards: page.cards,
+          availableTags: page.availableTags,
           nextCursor: page.nextCursor,
           hasMore: page.hasMore,
           totalCount: page.totalCount,
