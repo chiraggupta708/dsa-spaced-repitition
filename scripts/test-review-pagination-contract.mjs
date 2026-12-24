@@ -28,7 +28,10 @@ assert.match(dueLoader, /normalizePracticeLimit\([\s\S]*PRACTICE_PAGE_LIMITS\.du
   'summary due queries must enforce the bounded due-page limit');
 assert.match(dueLoader, /options\.cursor/, 'summary due queries must decode the server cursor');
 assert.match(dueLoader, /LIMIT\s+\$\$\{limitParameter\}/, 'summary due queries must use SQL LIMIT');
-assert.match(dueLoader, /SELECT EXISTS\s*\(/, 'summary due queries must derive continuation metadata server-side');
+assert.match(dueLoader, /params\.push\(limit \+ 1\)/, 'summary due queries must fetch one extra row for continuation');
+assert.match(dueLoader, /hasMore = rows\.length > limit/, 'continuation must use the extra row');
+assert.match(dueLoader, /addDueAfterKeySql\(where, params, cursor\.key\)/, 'summary due queries must apply the cursor boundary');
+assert.match(dueLoader, /SELECT COUNT\(\*\) AS total_count/, 'due totals must count the full filtered snapshot');
 assert.doesNotMatch(dueLoader, /\bOFFSET\b|excludeIds|ANY\s*\(|COUNT\(\*\)\s+OVER/i,
   'summary due queries must use cursor pagination without exclusions or full-queue counts');
 for (const field of ['answer', 'actual_code', 'my_thinking', 'right_thinking', 'notes', 'question_description']) {

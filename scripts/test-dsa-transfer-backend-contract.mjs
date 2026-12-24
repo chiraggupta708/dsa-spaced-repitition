@@ -43,7 +43,7 @@ assert.match(domainSource, /PRACTICE_CURSOR_VERSION\s*=\s*1/);
 assert.match(domainSource, /PRACTICE_CURSOR_MAX_AGE_MS/);
 assert.match(domainSource, /base64url/);
 assert.match(domainSource, /cards:\s*['"]created_at_desc_id_desc['"]/);
-assert.match(domainSource, /due:\s*['"]next_review_asc_nulls_first_easiness_factor_asc_id_asc['"]/);
+assert.match(domainSource, /due:\s*['"]next_review_asc_nulls_first_easiness_factor_asc_id_asc_keyset_v2['"]/);
 assert.match(domainSource, /view === 'queue'/);
 assert.match(domainSource, /view === 'history'/);
 assert.match(domainSource, /snapshotAt/);
@@ -75,9 +75,9 @@ const dueCursorContext = {
   ownerId: 'user-a',
   view: 'due',
   filter: {},
-  sort: 'next_review_asc_nulls_first_easiness_factor_asc_id_asc',
+  sort: 'next_review_asc_nulls_first_easiness_factor_asc_id_asc_keyset_v2',
   snapshotAt: '2026-09-15T08:00:00.000Z',
-  key: { nextReview: null, easinessFactor: 2.5, cardId: 'card-9' },
+  key: { nextReview: null, easinessFactor: '2.5', cardId: 'card-9' },
 };
 const dueCursor = domain.encodePracticeCursor(dueCursorContext);
 assert.deepEqual(domain.decodePracticeCursor(dueCursor, dueCursorContext).key, dueCursorContext.key);
@@ -126,11 +126,13 @@ assert.match(dueSummary, /normalizePracticeLimit\([\s\S]*PRACTICE_PAGE_LIMITS\.d
 assert.match(dueSummary, /options\.cursor/);
 assert.match(dueSummary, /decodePracticeCursor/);
 assert.match(dueSummary, /encodePracticeCursor/);
-assert.match(dueSummary, /CASE WHEN c\.next_review IS NULL THEN 0 ELSE 1 END/);
+assert.match(dueSummary, /c\.next_review ASC NULLS FIRST/);
 assert.match(dueSummary, /c\.next_review ASC/);
-assert.match(dueSummary, /COALESCE\(c\.easiness_factor, 2\.5\) ASC/);
+assert.match(dueSummary, /COALESCE\(c\.easiness_factor, 2\.5::real\) ASC/);
 assert.match(dueSummary, /c\.id ASC/);
-assert.match(dueSummary, /SELECT\s+EXISTS\s*\(/is);
+assert.match(dueSummary, /SELECT COUNT\(\*\) AS total_count/);
+assert.match(dueSummary, /params\.push\(limit \+ 1\)/);
+assert.match(dueSummary, /hasMore = rows\.length > limit/);
 assert.match(dueSummary, /nextCursor/);
 assert.match(dueSummary, /hasMore/);
 assert.match(dueSummary, /version/);
@@ -141,11 +143,10 @@ for (const field of ['answer', 'actual_code', 'my_thinking', 'right_thinking', '
 assert.match(dueAfterKey, /next_review/);
 assert.match(dueAfterKey, /easiness_factor|easinessFactor/);
 assert.match(dueAfterKey, /c\.id >/);
-const dueHasMore = block(dueSummary, 'const last = rows[rows.length - 1];', 'const cards = rows.map');
-assert.match(dueHasMore, /if \(last\)/);
-assert.match(dueHasMore, /SELECT\s+EXISTS\s*\(/is);
-assert.match(dueHasMore, /addDueAfterKeySql\(moreWhere, moreParams/);
-assert.doesNotMatch(dueHasMore, /\bLIMIT\b/i);
+assert.match(dueSummary, /addDueAfterKeySql\(where, params, cursor\.key\)/);
+assert.match(dueSummary, /const pageRows = rows\.slice\(0, limit\)/);
+assert.match(dueSummary, /cursor_next_review/);
+assert.match(dueSummary, /cursor_easiness_factor/);
 
 // APIs pass all summary pagination/filter inputs through and return envelopes;
 // legacy full-card callers retain their explicit path.
