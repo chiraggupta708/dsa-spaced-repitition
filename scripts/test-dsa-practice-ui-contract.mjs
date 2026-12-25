@@ -220,6 +220,13 @@ includes(finalScript, 'data-dsa-retry', 'retry affordance');
 includes(finalScript, 'focus()', 'focus management');
 
 // DSA surface isolation preserves the old review/card/LLD flows and both workspace switches.
+const sidebar = source.match(/<aside class="sidebar"[\s\S]*?<\/aside>/)?.[0];
+assert.ok(sidebar, 'Sidebar exists');
+excludes(sidebar, 'data-add="lld"', 'sidebar LLD notebook creation button');
+includes(source, 'data-dsa-capture-open>+ Add problem', 'DSA problem creation action');
+includes(finalScript, "addEventListener('click',dsaOpenCapture)", 'DSA problem creation handler');
+includes(source, 'id="lldStartDesign"', 'LLD workspace notebook creation action');
+includes(source, "lldNewDesign", 'LLD workspace notebook creation handler');
 for (const marker of [
   'data-dsa-legacy-shell="true"',
   'id="workspaceNavLabel"',
